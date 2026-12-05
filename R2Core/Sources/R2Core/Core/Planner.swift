@@ -71,6 +71,11 @@ public enum Planner {
     }
 
     /// Ranges for a resumable download, preserving already-received bytes.
+    ///
+    /// Existing progress is only reused when the old layout still covers the
+    /// current object exactly: same total size and contiguous chunks. Anything
+    /// else (the object shrank, grew, or the layout is incomplete) is rebuilt
+    /// from scratch so stale offsets can never be applied to new bytes.
     public static func downloadChunks(
         totalBytes: Int64,
         chunkSize: Int64,
@@ -80,17 +85,25 @@ public enum Planner {
         let size = max(1 * 1024 * 1024, chunkSize)
 
         if !existing.isEmpty {
-            // Keep the previous layout so partial progress still lines up.
-            var adjusted: [ChunkRecord] = []
-            for chunk in existing {
-                guard chunk.offset < totalBytes else { continue }
-                let cappedLength = min(chunk.length, totalBytes - chunk.offset)
-                var copy = chunk
-                copy.length = cappedLength
-                copy.received = min(copy.received, cappedLength)
-                adjusted.append(copy)
+            let ordered = existing.sorted { $0.offset < $1.offset }
+            let covered = ordered.reduce(Int64(0)) { max($0, $1.offset + $1.length) }
+            var contiguous = true
+            if ordered.count > 1 {
+                for index in 1..<ordered.count {
+                    let previousEnd = ordered[index - 1].offset + ordered[index - 1].length
+                    if previousEnd != ordered[index].offset {
+                        contiguous = false
+                        break
+                    }
+                }
             }
-            if !adjusted.isEmpty { return adjusted }
+            if covered == totalBytes && contiguous {
+                return ordered.map { chunk in
+                    var copy = chunk
+                    copy.received = min(chunk.received, chunk.length)
+                    return copy
+                }
+            }
         }
 
         var chunks: [ChunkRecord] = []

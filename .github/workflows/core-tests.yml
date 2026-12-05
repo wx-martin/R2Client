@@ -27,7 +27,7 @@ jobs:
         run: |
           set +e
           cd R2Core
-          swift test --parallel > /tmp/core-tests.log 2>&1
+          swift test > /tmp/core-tests.log 2>&1
           status=$?
           echo "exit=$status"
           grep -E "error:|fatal error:" /tmp/core-tests.log | head -40 || true

@@ -75,6 +75,18 @@ final class UploadServiceTests: XCTestCase {
         let recorder = ProgressRecorder()
         let result = try await service.run(job) { recorder.append($0.progress) }
 
+        print("""
+        [diag multipart] state=\(result.state) \
+        parts=\(result.parts.count) \
+        transferred=\(result.transferredBytes) \
+        total=\(result.totalBytes) \
+        uploadID=\(result.uploadID ?? "-") \
+        error=\(result.errorMessage ?? "-") \
+        requests=\(mock.requestCountSnapshot()) \
+        put=\(mock.requests(withMethod: "PUT").count) \
+        post=\(mock.requests(withMethod: "POST").count)
+        """)
+
         XCTAssertEqual(result.state, .completed)
         XCTAssertEqual(result.transferredBytes, Int64(data.count))
         XCTAssertEqual(result.parts.count, 3)

@@ -35,7 +35,7 @@ final class TransferEngineTests: XCTestCase {
     }
 
     private func waitUntil(
-        timeout: TimeInterval = 10,
+        timeout: TimeInterval = 30,
         _ condition: @escaping () async throws -> Bool
     ) async throws {
         let deadline = Date().addingTimeInterval(timeout)

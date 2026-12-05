@@ -218,14 +218,17 @@ public actor UploadService {
             )
         }
 
-        job.state = .completed
-        job.transferredBytes = size
-        job.errorMessage = nil
-        job.updatedAt = Date()
-        try? store.save(job)
-        onProgress(job)
+        // The worker pool records parts on `current`, not on this local copy,
+        // so the returned job must be rebuilt from the actor state.
+        var completed = refreshed
+        completed.state = .completed
+        completed.transferredBytes = size
+        completed.errorMessage = nil
+        completed.updatedAt = Date()
+        try? store.save(completed)
+        onProgress(completed)
         current = nil
-        return job
+        return completed
     }
 
     private func uploadPending(
