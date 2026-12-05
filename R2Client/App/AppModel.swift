@@ -104,12 +104,12 @@ final class AppModel: ObservableObject {
         rates[job.id] = meter.bytesPerSecond()
     }
 
-    /// Includes the underlying domain/code so a failure can be identified
+    /// Includes the underlying domain and code so a failure can be identified
     /// without attaching a debugger.
     private func describe(_ error: Error) -> String {
         let nsError = error as NSError
         if nsError.domain == NSCocoaErrorDomain || nsError.domain == NSURLErrorDomain {
-            return "\(error.localizedDescription)（\(nsError.domain) \(nsError.code)�?
+            return "\(error.localizedDescription)（\(nsError.domain) \(nsError.code)）"
         }
         return error.localizedDescription
     }
@@ -158,7 +158,7 @@ final class AppModel: ObservableObject {
 
     // MARK: - External files
 
-    /// Handles files delivered by "Open in�?, AirDrop, drag & drop, or the
+    /// Handles files delivered by "Open in…", AirDrop, drag & drop, or the
     /// Files app. The security-scoped URL is only valid inside this call, so
     /// the bytes are copied into the sandbox before queueing.
     func handleIncomingFile(_ url: URL) async {

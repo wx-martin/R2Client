@@ -21,7 +21,7 @@ struct TransferListView: View {
                     emptyState
                 } else {
                     if !activeJobs.isEmpty {
-                        Section("进行�?) {
+                        Section("进行中") {
                             ForEach(activeJobs) { job in
                                 NavigationLink(value: job) {
                                     TransferRow(job: job, rate: model.rates[job.id] ?? 0)
@@ -38,7 +38,7 @@ struct TransferListView: View {
                     }
 
                     if !finishedJobs.isEmpty {
-                        Section("已完�?) {
+                        Section("已完成") {
                             ForEach(finishedJobs) { job in
                                 NavigationLink(value: job) {
                                     TransferRow(job: job, rate: model.rates[job.id] ?? 0)
@@ -92,7 +92,7 @@ struct TransferListView: View {
                 .foregroundStyle(.tertiary)
             Text("暂无传输任务")
                 .font(.headline)
-            Text(model.isConfigured ? "点右上角 + 选择文件开始上�? : "请先在设置中配置 R2 账户")
+            Text(model.isConfigured ? "点右上角 + 选择文件开始上传" : "请先在设置中配置 R2 账户")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -184,10 +184,10 @@ struct TransferRow: View {
         let progressText = "\(ByteFormatter.string(job.transferredBytes)) / \(ByteFormatter.string(job.totalBytes))"
 
         if job.state == .paused {
-            return progressText + " · 已暂�?
+            return progressText + " · 已暂停"
         }
         if job.state == .cancelled {
-            return progressText + " · 已取�?
+            return progressText + " · 已取消"
         }
 
         var pieces: [String] = [progressText]
@@ -197,7 +197,7 @@ struct TransferRow: View {
                 pieces.append("剩余 \(eta)")
             }
         } else if job.state == .queued {
-            pieces.append("等待�?)
+            pieces.append("等待中")
         }
         return pieces.joined(separator: " · ")
     }
