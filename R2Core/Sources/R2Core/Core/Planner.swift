@@ -35,7 +35,7 @@ public enum Planner {
     /// Coerces a requested part size into the legal range.
     public static func clampPartSize(_ requested: Int64) -> Int64 {
         let floor = minPartSize
-        let ceiling = 512 * 1024 * 1024
+        let ceiling: Int64 = 512 * 1024 * 1024
         return min(ceiling, max(floor, requested))
     }
 

@@ -139,8 +139,7 @@ public actor TransferEngine {
 
     public func resume(_ id: UUID) {
         guard tasks[id] == nil,
-              let stored = try? store.load(id: id),
-              var job = stored,
+              var job = try? store.load(id: id),
               !job.state.isTerminal else { return }
         job.state = .queued
         job.errorMessage = nil
@@ -247,7 +246,7 @@ public actor TransferEngine {
     }
 
     private func handleFailure(_ id: UUID, error: Error) {
-        guard let stored = try? store.load(id: id), var job = stored else { return }
+        guard var job = try? store.load(id: id) else { return }
 
         let normalized = UploadService.normalize(error)
         if case .cancelled = normalized {

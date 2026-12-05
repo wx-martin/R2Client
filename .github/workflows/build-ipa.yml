@@ -95,7 +95,7 @@ jobs:
           fi
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
-          git checkout -B ci-log
+          git checkout -B ci-log-build
           git add -f ci-logs
           git commit -m "ci: build-ipa failure log"
-          git push -f origin ci-log
+          git push -f origin ci-log-build

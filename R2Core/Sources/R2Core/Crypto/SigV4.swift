@@ -94,12 +94,27 @@ public enum SigV4 {
     }
 
     public static func canonicalQueryString(_ query: [(String, String)]) -> String {
-        let encoded = query
-            .map { (uriEncode($0.0), uriEncode($0.1)) }
-            .sorted { lhs, rhs in
-                lhs.0 == rhs.0 ? lhs.1 < rhs.1 : lhs.0 < rhs.0
-            }
-        return encoded.map { "\($0.0)=\($0.1)" }.joined(separator: "&")
+        // Written imperatively: the chained functional form made the type
+        // checker give up on the unlabelled tuple element types.
+        var pairs: [(key: String, value: String)] = []
+        pairs.reserveCapacity(query.count)
+        for item in query {
+            pairs.append((key: uriEncode(item.0), value: uriEncode(item.1)))
+        }
+        pairs.sort { lhs, rhs in
+            if lhs.key == rhs.key { return lhs.value < rhs.value }
+            return lhs.key < rhs.key
+        }
+
+        var result = ""
+        result.reserveCapacity(pairs.count * 16)
+        for (index, pair) in pairs.enumerated() {
+            if index > 0 { result.append("&") }
+            result.append(pair.key)
+            result.append("=")
+            result.append(pair.value)
+        }
+        return result
     }
 
     public static func canonicalHeaders(_ headers: [String: String]) -> (canonical: String, signed: String) {
