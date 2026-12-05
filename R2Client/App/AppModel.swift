@@ -1,0 +1,259 @@
+import Foundation
+import SwiftUI
+import UniformTypeIdentifiers
+import R2Core
+
+/// App-wide state. Owns the configured client/engine and mirrors transfer
+/// updates into SwiftUI.
+@MainActor
+final class AppModel: ObservableObject {
+    @Published private(set) var credentials: StoredCredentials?
+    @Published private(set) var jobs: [TransferJob] = []
+    @Published private(set) var isConfigured = false
+    @Published private(set) var databaseSize: Int64 = 0
+    @Published var lastError: String?
+
+    private let store: any DataStore
+    private var engine: TransferEngine?
+    private var client: R2Client?
+    private var observerID: UUID?
+    private var didBootstrap = false
+
+    nonisolated init(store: any DataStore = Persistence.makeStore()) {
+        self.store = store
+    }
+
+    // MARK: - Lifecycle
+
+    func bootstrap() async {
+        guard !didBootstrap else { return }
+        didBootstrap = true
+        do {
+            if let stored = try store.loadCredentials() {
+                credentials = stored
+                await configure(with: stored)
+            }
+        } catch {
+            lastError = error.localizedDescription
+        }
+        await refreshJobs()
+        refreshDatabaseSize()
+        await drainShareInbox()
+    }
+
+    private func configure(with stored: StoredCredentials) async {
+        do {
+            try stored.config.validate()
+        } catch {
+            isConfigured = false
+            lastError = error.localizedDescription
+            return
+        }
+
+        let transport = URLSessionTransport()
+        let client = R2Client(config: stored.config, transport: transport)
+        let engine = TransferEngine(client: client, store: store, settings: stored.settings)
+
+        self.client = client
+        self.engine = engine
+        isConfigured = true
+
+        if let observerID {
+            await engine.removeObserver(observerID)
+        }
+        observerID = await engine.addObserver { [weak self] job in
+            Task { @MainActor in
+                self?.upsert(job)
+            }
+        }
+
+        _ = try? await engine.restoreAfterLaunch()
+        await refreshJobs()
+    }
+
+    // MARK: - Jobs
+
+    private func upsert(_ job: TransferJob) {
+        if let index = jobs.firstIndex(where: { $0.id == job.id }) {
+            jobs[index] = job
+        } else {
+            jobs.insert(job, at: 0)
+        }
+        jobs.sort { $0.updatedAt > $1.updatedAt }
+    }
+
+    func refreshJobs() async {
+        guard let engine else {
+            jobs = []
+            return
+        }
+        jobs = (try? await engine.allJobs()) ?? []
+        jobs.sort { $0.updatedAt > $1.updatedAt }
+    }
+
+    func upload(fileURL: URL, key: String, contentType: String) async {
+        guard let engine else {
+            lastError = "请先在设置中配置账户"
+            return
+        }
+        do {
+            _ = try await engine.enqueueUpload(
+                fileURL: fileURL,
+                objectKey: key,
+                contentType: contentType
+            )
+            await refreshJobs()
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func download(key: String) async {
+        guard let engine else {
+            lastError = "请先在设置中配置账户"
+            return
+        }
+        let filename = (key as NSString).lastPathComponent
+        let destination = Persistence.downloadsDirectory()
+            .appendingPathComponent(filename.isEmpty ? "download" : filename)
+        do {
+            _ = try await engine.enqueueDownload(objectKey: key, destination: destination)
+            await refreshJobs()
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    // MARK: - External files
+
+    /// Handles files delivered by "Open in…", AirDrop, drag & drop, or the
+    /// Files app. The security-scoped URL is only valid inside this call, so
+    /// the bytes are copied into the sandbox before queueing.
+    func handleIncomingFile(_ url: URL) async {
+        guard url.isFileURL else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+        let name = url.lastPathComponent.isEmpty ? "shared" : url.lastPathComponent
+        let temporary = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString + "-" + name)
+        do {
+            try FileManager.default.copyItem(at: url, to: temporary)
+        } catch {
+            lastError = "读取分享文件失败：\(error.localizedDescription)"
+            return
+        }
+
+        let contentType = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType
+            ?? "application/octet-stream"
+        await upload(
+            fileURL: temporary,
+            key: Persistence.uploadKey(for: name),
+            contentType: contentType
+        )
+    }
+
+    /// Picks up files dropped by the Share Extension. Requires the App Group
+    /// entitlement; without it the inbox is nil and this is a no-op.
+    func drainShareInbox() async {
+        guard isConfigured, let inbox = Persistence.shareInboxDirectory() else { return }
+        guard let entries = try? FileManager.default.contentsOfDirectory(
+            at: inbox,
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        ), !entries.isEmpty else { return }
+
+        for file in entries {
+            let name = file.lastPathComponent
+            let temporary = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString + "-" + name)
+            do {
+                try FileManager.default.copyItem(at: file, to: temporary)
+            } catch {
+                continue
+            }
+            let contentType = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType
+                ?? "application/octet-stream"
+            await upload(
+                fileURL: temporary,
+                key: Persistence.uploadKey(for: name),
+                contentType: contentType
+            )
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
+    func pause(_ job: TransferJob) async {
+        await engine?.pause(job.id)
+        await refreshJobs()
+    }
+
+    func resume(_ job: TransferJob) async {
+        await engine?.resume(job.id)
+        await refreshJobs()
+    }
+
+    func cancel(_ job: TransferJob) async {
+        await engine?.cancel(job.id)
+        await refreshJobs()
+    }
+
+    func remove(_ job: TransferJob) async {
+        do {
+            if let engine {
+                try await engine.remove(job.id)
+            }
+        } catch {
+            lastError = error.localizedDescription
+        }
+        await refreshJobs()
+    }
+
+    func clearFinished() async {
+        do {
+            try store.deleteCompleted()
+        } catch {
+            lastError = error.localizedDescription
+        }
+        await refreshJobs()
+        refreshDatabaseSize()
+    }
+
+    // MARK: - Credentials
+
+    func save(config: R2Config, settings: TransferSettings) async throws {
+        try config.validate()
+        let stored = StoredCredentials(config: config, settings: settings)
+        try store.saveCredentials(stored)
+        credentials = stored
+        await configure(with: stored)
+        refreshDatabaseSize()
+    }
+
+    // MARK: - Browsing
+
+    func list(prefix: String) async throws -> ObjectListing {
+        guard let client else {
+            throw R2Error.notConfigured
+        }
+        return try await client.listObjectsV2(prefix: prefix, delimiter: "/")
+    }
+
+    // MARK: - Misc
+
+    func clearError() {
+        lastError = nil
+    }
+
+    private func refreshDatabaseSize() {
+        #if canImport(SQLite3)
+        if let sqlite = store as? SQLiteStore {
+            databaseSize = sqlite.databaseSize()
+        } else {
+            databaseSize = 0
+        }
+        #else
+        databaseSize = 0
+        #endif
+    }
+}

@@ -1,0 +1,104 @@
+name: R2Client
+
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+packages:
+  R2Core:
+    path: R2Core
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_BITCODE: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+
+targets:
+  R2Client:
+    type: application
+    platform: iOS
+    sources:
+      - path: R2Client
+        excludes:
+          - "Info.plist"
+          - "R2Client.entitlements"
+    dependencies:
+      - package: R2Core
+        product: R2Core
+      - sdk: libsqlite3.tbd
+    info:
+      path: R2Client/Info.plist
+      properties:
+        CFBundleDisplayName: "R2 传输"
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSPhotoLibraryUsageDescription: "选择文件以上传到 R2"
+        LSSupportsOpeningDocumentsInPlace: true
+        UIFileSharingEnabled: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: "任意文件"
+            CFBundleTypeRole: "Editor"
+            LSHandlerRank: "Alternate"
+            LSItemContentTypes:
+              - public.data
+              - public.image
+              - public.movie
+              - public.audio
+              - public.text
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.r2client
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Manual
+        DEVELOPMENT_TEAM: ""
+
+# ---------------------------------------------------------------------------
+# 可选：系统分享面板入口（Share Extension）
+#
+# 需要 App Group entitlement，而 App Group 在免费 Apple ID 签名下不可用。
+# 用自签（轻松签 / AltStore）装机时保持下面整段注释，主 App 依然支持
+# 「用其他应用打开」、AirDrop、文件 App 拖放 —— 这三条路径不需要 entitlement。
+#
+# 启用步骤：
+#   1. 去掉下面 R2ShareExtension target 与 R2Client 的 entitlements 两行注释
+#   2. 主 App 增加：
+#        CODE_SIGN_ENTITLEMENTS: R2Client/R2Client.entitlements
+#   3. 用付费开发者证书签名（App Groups 能力）
+#
+#  R2ShareExtension:
+#    type: app-extension
+#    platform: iOS
+#    sources:
+#      - path: ShareExtension
+#        excludes:
+#          - "Info.plist"
+#    info:
+#      path: ShareExtension/Info.plist
+#      properties:
+#        CFBundleDisplayName: "存入 R2"
+#        NSExtension:
+#          NSExtensionPointIdentifier: com.apple.share-services
+#          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).ShareViewController"
+#          NSExtensionAttributes:
+#            NSExtensionActivationRule:
+#              NSExtensionActivationSupportsFileWithMaxCount: 10
+#              NSExtensionActivationSupportsImageWithMaxCount: 10
+#              NSExtensionActivationSupportsMovieWithMaxCount: 10
+#    settings:
+#      base:
+#        PRODUCT_BUNDLE_IDENTIFIER: com.example.r2client.share
+#        CODE_SIGN_ENTITLEMENTS: ShareExtension/ShareExtension.entitlements
+#        APPLICATION_EXTENSION_API_ONLY: YES
+#        SWIFT_VERSION: "5.9"
+# ---------------------------------------------------------------------------

@@ -1,0 +1,35 @@
+name: core-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Run R2Core tests
+        working-directory: R2Core
+        run: swift test --parallel
+
+      - name: Contract check (no network calls in tests)
+        working-directory: R2Core
+        run: |
+          set -euo pipefail
+          if grep -RIn "URLSession.shared" Tests/ ; then
+            echo "Tests must not touch the real network"
+            exit 1
+          fi
+          echo "ok"

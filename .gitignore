@@ -1,0 +1,16 @@
+.DS_Store
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+*.ipa
+*.dSYM.zip
+.swiftpm/
+.build/
+xcuserdata/
+*.xcuserstate
+ExportOptions.plist
+*.parting
+R2Client/Info.plist
+ShareExtension/Info.plist
+server/node_modules/

@@ -1,0 +1,7 @@
+# Keep line endings stable across Windows development and macOS CI.
+* text=auto eol=lf
+
+*.png binary
+*.ipa binary
+*.jpg binary
+*.jpeg binary

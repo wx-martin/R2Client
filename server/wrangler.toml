@@ -1,0 +1,12 @@
+name = "r2-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Secrets (set with `wrangler secret put <NAME>`):
+#   R2_ACCOUNT_ID
+#   R2_ACCESS_KEY_ID
+#   R2_SECRET_ACCESS_KEY
+#   API_KEY
+#
+# Optional vars:
+#   API_KEY_HEADER = "X-Origin-Api-Key"   # if your clients send a custom header
