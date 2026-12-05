@@ -21,6 +21,10 @@ public final class R2Client: Sendable {
     /// SHA-256 of an empty body, required by R2 on bodiless requests.
     static let emptyPayloadHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
+    /// Bodies above this size keep the `UNSIGNED-PAYLOAD` marker instead of
+    /// being hashed, so a single huge PUT never has to be read twice.
+    static let unsignedPayloadThreshold = 16 * 1024 * 1024
+
     public init(
         config: R2Config,
         transport: HTTPTransport,
@@ -338,10 +342,16 @@ public final class R2Client: Sendable {
             let payloadHash: String
             switch payloadMode {
             case .unsigned:
-                // Bodiless verbs must carry the empty-body digest. R2 rejects
-                // UNSIGNED-PAYLOAD on GET/HEAD/DELETE with
-                // "SignatureDoesNotMatch", even though S3 tolerates it.
-                payloadHash = body == nil ? Self.emptyPayloadHash : SigV4.unsignedPayload
+                // R2 validates the declared digest more strictly than S3 does:
+                // bodiless verbs need the empty-body digest, and part uploads
+                // need a real one. Only genuinely large bodies fall back to the
+                // marker, and those never occur for parts (the planner caps
+                // them well below the threshold).
+                if let body, body.count > Self.unsignedPayloadThreshold {
+                    payloadHash = SigV4.unsignedPayload
+                } else {
+                    payloadHash = SHA256.hashHex(body ?? Data())
+                }
             case .strict:
                 payloadHash = SHA256.hashHex(body ?? Data())
             }
