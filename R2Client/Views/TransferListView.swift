@@ -21,10 +21,10 @@ struct TransferListView: View {
                     emptyState
                 } else {
                     if !activeJobs.isEmpty {
-                        Section("进行中") {
+                        Section("进行�?) {
                             ForEach(activeJobs) { job in
                                 NavigationLink(value: job) {
-                                    TransferRow(job: job)
+                                    TransferRow(job: job, rate: model.rates[job.id] ?? 0)
                                 }
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
@@ -38,10 +38,10 @@ struct TransferListView: View {
                     }
 
                     if !finishedJobs.isEmpty {
-                        Section("已完成") {
+                        Section("已完�?) {
                             ForEach(finishedJobs) { job in
                                 NavigationLink(value: job) {
-                                    TransferRow(job: job)
+                                    TransferRow(job: job, rate: model.rates[job.id] ?? 0)
                                 }
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
@@ -92,7 +92,7 @@ struct TransferListView: View {
                 .foregroundStyle(.tertiary)
             Text("暂无传输任务")
                 .font(.headline)
-            Text(model.isConfigured ? "点右上角 + 选择文件开始上传" : "请先在设置中配置 R2 账户")
+            Text(model.isConfigured ? "点右上角 + 选择文件开始上�? : "请先在设置中配置 R2 账户")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -128,20 +128,21 @@ struct TransferListView: View {
 
 struct TransferRow: View {
     let job: TransferJob
+    let rate: Double
 
     var body: some View {
         HStack(alignment: .top, spacing: Theme.rowSpacing) {
             Image(systemName: job.kind.symbolName)
                 .font(.title3)
-                .foregroundStyle(job.kind == .upload ? Color.accentColor : Color.green)
+                .foregroundStyle(accentColor)
                 .frame(width: Theme.iconWidth, alignment: .center)
 
-            VStack(alignment: .leading, spacing: Theme.compactSpacing) {
-                HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(job.displayName)
                         .font(.subheadline.weight(.medium))
                         .lineLimit(1)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 4)
                     Text(job.state.displayName)
                         .font(.caption)
                         .foregroundStyle(job.statusColor)
@@ -153,21 +154,58 @@ struct TransferRow: View {
                     .lineLimit(1)
 
                 if job.showsProgress {
-                    ProgressView(value: job.progress)
-                        .tint(job.kind == .upload ? .accentColor : .green)
+                    HStack(spacing: 8) {
+                        ProgressView(value: job.progress)
+                            .progressViewStyle(.linear)
+                            .tint(accentColor)
+                        Text("\(Int(job.progress * 100))%")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .frame(width: 34, alignment: .trailing)
+                    }
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
+    }
+
+    private var accentColor: Color {
+        job.kind == .upload ? .accentColor : .green
     }
 
     private var detailText: String {
-        if let message = job.errorMessage, job.state == .failed {
+        if job.state == .failed, let message = job.errorMessage {
             return message
         }
         if job.state == .completed {
             return ByteFormatter.string(job.totalBytes)
         }
-        return job.subtitle
+
+        let progressText = "\(ByteFormatter.string(job.transferredBytes)) / \(ByteFormatter.string(job.totalBytes))"
+
+        if job.state == .paused {
+            return progressText + " · 已暂�?
+        }
+        if job.state == .cancelled {
+            return progressText + " · 已取�?
+        }
+
+        var pieces: [String] = [progressText]
+        if rate > 1 {
+            pieces.append(ByteFormatter.speed(rate))
+            if let eta = etaText {
+                pieces.append("剩余 \(eta)")
+            }
+        } else if job.state == .queued {
+            pieces.append("等待�?)
+        }
+        return pieces.joined(separator: " · ")
+    }
+
+    private var etaText: String? {
+        guard rate > 1, job.totalBytes > job.transferredBytes else { return nil }
+        let remaining = Double(job.totalBytes - job.transferredBytes) / rate
+        guard remaining.isFinite, remaining > 0 else { return nil }
+        return DurationFormatter.string(seconds: remaining)
     }
 }

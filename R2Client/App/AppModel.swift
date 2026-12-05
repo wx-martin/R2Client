@@ -9,6 +9,7 @@ import R2Core
 final class AppModel: ObservableObject {
     @Published private(set) var credentials: StoredCredentials?
     @Published private(set) var jobs: [TransferJob] = []
+    @Published private(set) var rates: [UUID: Double] = [:]
     @Published private(set) var isConfigured = false
     @Published private(set) var databaseSize: Int64 = 0
     @Published var lastError: String?
@@ -18,6 +19,8 @@ final class AppModel: ObservableObject {
     private var client: R2Client?
     private var observerID: UUID?
     private var didBootstrap = false
+    private var rateMeters: [UUID: RateMeter] = [:]
+    private var lastTransferred: [UUID: Int64] = [:]
 
     nonisolated init(store: any DataStore = Persistence.makeStore()) {
         self.store = store
@@ -34,7 +37,7 @@ final class AppModel: ObservableObject {
                 await configure(with: stored)
             }
         } catch {
-            lastError = error.localizedDescription
+            lastError = describe(error)
         }
         await refreshJobs()
         refreshDatabaseSize()
@@ -46,7 +49,7 @@ final class AppModel: ObservableObject {
             try stored.config.validate()
         } catch {
             isConfigured = false
-            lastError = error.localizedDescription
+            lastError = describe(error)
             return
         }
 
@@ -80,6 +83,35 @@ final class AppModel: ObservableObject {
             jobs.insert(job, at: 0)
         }
         jobs.sort { $0.updatedAt > $1.updatedAt }
+        refreshRate(for: job)
+    }
+
+    /// Turns the delta in `transferredBytes` into a smoothed MB/s figure.
+    private func refreshRate(for job: TransferJob) {
+        let previous = lastTransferred[job.id] ?? 0
+        let delta = max(0, job.transferredBytes - previous)
+        lastTransferred[job.id] = job.transferredBytes
+
+        if job.state.isTerminal {
+            rateMeters.removeValue(forKey: job.id)
+            rates[job.id] = 0
+            return
+        }
+
+        var meter = rateMeters[job.id] ?? RateMeter(window: 3)
+        meter.record(bytes: delta)
+        rateMeters[job.id] = meter
+        rates[job.id] = meter.bytesPerSecond()
+    }
+
+    /// Includes the underlying domain/code so a failure can be identified
+    /// without attaching a debugger.
+    private func describe(_ error: Error) -> String {
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain || nsError.domain == NSURLErrorDomain {
+            return "\(error.localizedDescription)ï¼ˆ\(nsError.domain) \(nsError.code)ï¼?
+        }
+        return error.localizedDescription
     }
 
     func refreshJobs() async {
@@ -104,7 +136,7 @@ final class AppModel: ObservableObject {
             )
             await refreshJobs()
         } catch {
-            lastError = error.localizedDescription
+            lastError = describe(error)
         }
     }
 
@@ -120,13 +152,13 @@ final class AppModel: ObservableObject {
             _ = try await engine.enqueueDownload(objectKey: key, destination: destination)
             await refreshJobs()
         } catch {
-            lastError = error.localizedDescription
+            lastError = describe(error)
         }
     }
 
     // MARK: - External files
 
-    /// Handles files delivered by "Open inâ€¦", AirDrop, drag & drop, or the
+    /// Handles files delivered by "Open inâ€?, AirDrop, drag & drop, or the
     /// Files app. The security-scoped URL is only valid inside this call, so
     /// the bytes are copied into the sandbox before queueing.
     func handleIncomingFile(_ url: URL) async {
@@ -204,7 +236,7 @@ final class AppModel: ObservableObject {
                 try await engine.remove(job.id)
             }
         } catch {
-            lastError = error.localizedDescription
+            lastError = describe(error)
         }
         await refreshJobs()
     }
@@ -213,7 +245,7 @@ final class AppModel: ObservableObject {
         do {
             try store.deleteCompleted()
         } catch {
-            lastError = error.localizedDescription
+            lastError = describe(error)
         }
         await refreshJobs()
         refreshDatabaseSize()

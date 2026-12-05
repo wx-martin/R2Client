@@ -53,7 +53,20 @@ struct DocumentPicker: UIViewControllerRepresentable {
                 onCancel()
                 return
             }
-            onPick(url)
+
+            // Copy while the picker is still on screen: an `asCopy` URL lives
+            // in the system's temporary area and can be reaped once the picker
+            // dismisses, which surfaced as a failed transfer.
+            let destination = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString + "-" + url.lastPathComponent)
+            do {
+                try FileManager.default.copyItem(at: url, to: destination)
+                onPick(destination)
+            } catch {
+                // Fall back to the source URL so the caller can surface the
+                // real error instead of silently losing the selection.
+                onPick(url)
+            }
         }
 
         func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {

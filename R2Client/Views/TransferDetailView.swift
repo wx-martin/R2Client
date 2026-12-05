@@ -30,8 +30,23 @@ struct TransferDetailView: View {
                 LabeledContent("进度", value: "\(Int(job.progress * 100))%")
                 LabeledContent("已传输", value: ByteFormatter.string(job.transferredBytes))
                 LabeledContent("总大小", value: job.totalBytes > 0 ? ByteFormatter.string(job.totalBytes) : "—")
+                if let rate = model.rates[job.id], rate > 1, job.state == .running {
+                    LabeledContent("速度", value: ByteFormatter.speed(rate))
+                    if job.totalBytes > job.transferredBytes {
+                        let remaining = Double(job.totalBytes - job.transferredBytes) / rate
+                        LabeledContent(
+                            "剩余时间",
+                            value: DurationFormatter.string(seconds: remaining)
+                        )
+                    }
+                }
                 if job.showsProgress {
-                    ProgressView(value: job.progress)
+                    HStack(spacing: 8) {
+                        ProgressView(value: job.progress)
+                        Text("\(Int(job.progress * 100))%")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
 
