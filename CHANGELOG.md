@@ -1,5 +1,11 @@
 # 更新说明
 
+## 1.1.7 (Build 9)
+
+### 修复
+
+- 回退 1.1.6 的分片编号改动。`Planner` 生成的 `index` 本身就是 1–10000 的 S3 分片号，再加 1 会让编号从 2 开始，`completeMultipartUpload` 报 `InvalidPartOrder`。已在 `Planner` 内注明该字段语义，避免再次误改
+
 ## 1.1.6 (Build 8)
 
 ### 修复

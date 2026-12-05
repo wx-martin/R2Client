@@ -56,6 +56,8 @@ public enum Planner {
         parts.reserveCapacity(Int((totalBytes + partSize - 1) / partSize))
 
         var offset: Int64 = 0
+        // S3 part numbers are 1-based, so `index` *is* the part number and is
+        // sent to R2 unchanged. Do not add 1 when forwarding it.
         var index = 1
         while offset < totalBytes {
             let length = min(partSize, totalBytes - offset)

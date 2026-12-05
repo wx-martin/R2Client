@@ -186,8 +186,8 @@ public actor UploadService {
         onProgress(job)
 
         let completedNumbers = Set(job.parts.map(\.partNumber))
-        // Internal indices are 0-based; S3 part numbers are 1-based.
-        let pending = plan.parts.filter { !completedNumbers.contains($0.index + 1) }
+        // `PartSlice.index` is already the 1-based S3 part number.
+        let pending = plan.parts.filter { !completedNumbers.contains($0.index) }
 
         // 3. Upload the rest with a bounded worker pool.
         if !pending.isEmpty {
@@ -205,7 +205,7 @@ public actor UploadService {
         // 4. Verify and complete.
         guard let refreshed = self.current,
               refreshed.parts.count == plan.parts.count,
-              Set(refreshed.parts.map(\.partNumber)) == Set(plan.parts.map { $0.index + 1 }) else {
+              Set(refreshed.parts.map(\.partNumber)) == Set(plan.parts.map(\.index)) else {
             let received = self.current?.parts.count ?? 0
             throw R2Error.multipartIncomplete(expected: plan.parts.count, received: received)
         }
@@ -294,7 +294,7 @@ public actor UploadService {
         while true {
             try Task.checkCancellation()
             do {
-                let partNumber = slice.index + 1
+                let partNumber = slice.index
                 let etag = try await client.uploadPart(
                     key: key,
                     uploadID: uploadID,
@@ -338,7 +338,7 @@ public actor UploadService {
     // MARK: - Helpers
 
     private func expectedSize(for partNumber: Int, plan: TransferPlan) -> Int64 {
-        plan.parts.first { $0.index + 1 == partNumber }?.length ?? -1
+        plan.parts.first { $0.index == partNumber }?.length ?? -1
     }
 
     private func withRetry<T>(_ operation: @escaping @Sendable () async throws -> T) async throws -> T {
