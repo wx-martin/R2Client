@@ -198,6 +198,10 @@ final class MockR2Server: HTTPTransport, @unchecked Sendable {
               let partNumber = Int(query["partNumber"] ?? "") else {
             return textResponse(400, "<Error><Code>InvalidArgument</Code></Error>")
         }
+        // S3/R2 part numbers are 1-based; 0 is rejected by the real service.
+        guard partNumber >= 1 else {
+            return textResponse(400, "<Error><Code>InvalidArgument</Code></Error>")
+        }
         let data = request.body ?? Data()
         let etag = Self.etag(for: data)
 
