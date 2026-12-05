@@ -71,18 +71,16 @@ struct TransferListView: View {
                 }
             }
             .refreshable { await model.refreshJobs() }
-            .fileImporter(
-                isPresented: $showImporter,
-                allowedContentTypes: [.item],
-                allowsMultipleSelection: false
-            ) { result in
-                switch result {
-                case .success(let urls):
-                    guard let url = urls.first else { return }
-                    Task { await upload(url) }
-                case .failure(let error):
-                    model.lastError = error.localizedDescription
-                }
+            .sheet(isPresented: $showImporter) {
+                DocumentPicker(
+                    contentTypes: UTType.uploadable,
+                    onPick: { url in
+                        showImporter = false
+                        Task { await upload(url) }
+                    },
+                    onCancel: { showImporter = false }
+                )
+                .ignoresSafeArea()
             }
         }
     }
@@ -109,7 +107,7 @@ struct TransferListView: View {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         let temporary = FileManager.default.temporaryDirectory
-            .appendingPathComponent(url.lastPathComponent)
+            .appendingPathComponent(UUID().uuidString + "-" + url.lastPathComponent)
         try? FileManager.default.removeItem(at: temporary)
         do {
             try FileManager.default.copyItem(at: url, to: temporary)
