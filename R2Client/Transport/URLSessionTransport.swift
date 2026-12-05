@@ -1,20 +1,29 @@
 import Foundation
 import R2Core
 
-/// URLSession-backed transport. One shared session, connection pooling enabled,
-/// and no local caching — every request is a real signed R2 call.
+/// URLSession-backed transport.
+///
+/// Deliberately does **not** inherit the system proxy. `URLSessionConfiguration
+/// .default` follows the Wi-Fi proxy settings, and a device-level proxy was
+/// observed to stall large uploads over Wi-Fi while cellular (which bypasses it)
+/// worked. R2 is reached directly, so honouring a local proxy only adds a hop.
+///
+/// Pipelining is off as well: several consumer routers mishandle it, and the
+/// failure mode is a request that hangs until the timeout.
 final class URLSessionTransport: HTTPTransport, @unchecked Sendable {
     private let session: URLSession
 
     init() {
         let configuration = URLSessionConfiguration.default
-        configuration.httpMaximumConnectionsPerHost = 8
-        configuration.httpShouldUsePipelining = true
-        configuration.waitsForConnectivity = true
-        configuration.timeoutIntervalForRequest = 60
+        configuration.httpMaximumConnectionsPerHost = 4
+        configuration.httpShouldUsePipelining = false
+        configuration.waitsForConnectivity = false
+        configuration.timeoutIntervalForRequest = 120
         configuration.timeoutIntervalForResource = 60 * 60
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.urlCache = nil
+        // An empty dictionary means "no proxy"; nil would mean "use the system one".
+        configuration.connectionProxyDictionary = [:]
         session = URLSession(configuration: configuration)
     }
 
