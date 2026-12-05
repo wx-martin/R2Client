@@ -19,6 +19,14 @@ $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 
 try {
+    # Reuse the Windows system proxy if git has none configured. Without this
+    # the push hangs even though the browser reaches GitHub fine.
+    $ie = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+    if ($ie.ProxyEnable -eq 1 -and $ie.ProxyServer -and -not (git config --get http.proxy)) {
+        git config http.proxy "http://$($ie.ProxyServer)"
+        Write-Host "已沿用系统代理 $($ie.ProxyServer)" -ForegroundColor DarkGray
+    }
+
     if (-not (Test-Path ".git")) {
         git init -b main | Out-Null
         git config user.name "R2Client"
