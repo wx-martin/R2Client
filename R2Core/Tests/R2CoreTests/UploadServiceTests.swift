@@ -94,7 +94,7 @@ final class UploadServiceTests: XCTestCase {
             configuration: .init(settings: makeSettings(partSize: 5 * mb, threshold: 16 * mb))
         )
 
-        let (url, data) = try makeFile([(0x7F, 512 * 1024)])
+        let (url, data) = try makeFile([(0x7F, Int64(512 * 1024))])
         defer { try? FileManager.default.removeItem(at: url) }
 
         let job = TransferJob(
