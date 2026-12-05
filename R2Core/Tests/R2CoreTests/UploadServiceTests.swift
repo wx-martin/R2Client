@@ -81,7 +81,7 @@ final class UploadServiceTests: XCTestCase {
         XCTAssertEqual(mock.storedData(for: "dir/big.bin"), data)
 
         let samples = recorder.snapshot()
-        XCTAssertEqual(samples.last, 1.0, "final progress must reach 100%")
+        XCTAssertEqual(samples.last ?? -1, 1.0, "final progress must reach 100%")
         XCTAssertEqual(samples, samples.sorted(), "progress must be monotonic")
     }
 
@@ -261,7 +261,7 @@ final class UploadServiceTests: XCTestCase {
 
         let samples = recorder.snapshot()
         XCTAssertGreaterThanOrEqual(samples.count, 4)
-        XCTAssertEqual(samples.last, 1.0)
+        XCTAssertEqual(samples.last ?? -1, 1.0)
         XCTAssertTrue(samples.allSatisfy { $0 >= 0 && $0 <= 1 })
     }
 }

@@ -125,19 +125,19 @@ final class MockR2Server: HTTPTransport, @unchecked Sendable {
         if key.hasPrefix("/") { key = String(key.dropFirst()) }
 
         switch (request.method, query["uploads"], query["uploadId"], query["partNumber"]) {
-        case ("POST", .some, _, _):
+        case ("POST", .some(_), _, _):
             return createMultipart(key: key, request: request)
 
-        case ("PUT", _, .some, .some):
+        case ("PUT", _, .some(_), .some(_)):
             return try uploadPart(key: key, request: request, query: query)
 
-        case ("GET", _, .some, _):
+        case ("GET", _, .some(_), _):
             return listParts(key: key, query: query)
 
-        case ("POST", _, .some, _):
+        case ("POST", _, .some(_), _):
             return completeMultipart(key: key, request: request, query: query)
 
-        case ("DELETE", _, .some, _):
+        case ("DELETE", _, .some(_), _):
             return abortMultipart(query: query)
 
         default:

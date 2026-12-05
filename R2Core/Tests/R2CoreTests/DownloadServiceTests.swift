@@ -70,7 +70,7 @@ final class DownloadServiceTests: XCTestCase {
             FileManager.default.fileExists(atPath: DownloadService.partialURL(for: target).path),
             "temporary file must be published away"
         )
-        XCTAssertEqual(recorder.snapshot().last, 1.0)
+        XCTAssertEqual(recorder.snapshot().last ?? -1, 1.0)
     }
 
     func testSingleChunkDownloadUsesWholeObjectPath() async throws {

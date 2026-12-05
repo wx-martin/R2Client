@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -21,15 +24,39 @@ jobs:
         run: swift --version
 
       - name: Run R2Core tests
-        working-directory: R2Core
-        run: swift test --parallel
+        run: |
+          set +e
+          cd R2Core
+          swift test --parallel > /tmp/core-tests.log 2>&1
+          status=$?
+          echo "exit=$status"
+          grep -E "error:|fatal error:" /tmp/core-tests.log | head -40 || true
+          tail -n 120 /tmp/core-tests.log
+          exit $status
 
-      - name: Contract check (no network calls in tests)
-        working-directory: R2Core
+      - name: Contract check
+        if: success()
         run: |
           set -euo pipefail
-          if grep -RIn "URLSession.shared" Tests/ ; then
+          if grep -RIn "URLSession.shared" R2Core/Tests/ ; then
             echo "Tests must not touch the real network"
             exit 1
           fi
           echo "ok"
+
+      - name: Publish failure log
+        if: failure()
+        run: |
+          set +e
+          mkdir -p ci-logs
+          if [ -f /tmp/core-tests.log ]; then
+            tail -n 800 /tmp/core-tests.log > ci-logs/core-tests.log
+          else
+            echo "no log captured" > ci-logs/core-tests.log
+          fi
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git checkout -B ci-log
+          git add -f ci-logs
+          git commit -m "ci: core-tests failure log"
+          git push -f origin ci-log

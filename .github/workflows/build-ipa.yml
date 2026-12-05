@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -27,19 +30,39 @@ jobs:
 
       - name: Build unsigned
         run: |
-          set -euo pipefail
+          set +e
           xcodebuild \
             -project R2Client.xcodeproj \
             -scheme R2Client \
             -configuration Release \
             -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             EXPANDED_CODE_SIGN_IDENTITY="" \
-            build
+            build > /tmp/build.log 2>&1
+          status=$?
+          echo "exit=$status"
+          grep -E "error:|fatal error:" /tmp/build.log | head -40 || true
+          tail -n 80 /tmp/build.log
+          exit $status
+
+      - name: Verify self-sign friendliness
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/R2Client.app"
+          test ! -f "$APP/embedded.mobileprovision" || { echo "unexpected provisioning profile"; exit 1; }
+          test ! -d "$APP/_CodeSignature" || { echo "unexpected code signature"; exit 1; }
+          echo "unsigned build is clean"
+
+      - name: Verify share registration
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/R2Client.app"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDocumentTypes" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :LSSupportsOpeningDocumentsInPlace" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :UIFileSharingEnabled" "$APP/Info.plist"
 
       - name: Package IPA
         run: |
@@ -54,7 +77,25 @@ jobs:
           unzip -l R2Client-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: R2Client-unsigned
           path: R2Client-unsigned.ipa
           retention-days: 30
+
+      - name: Publish failure log
+        if: failure()
+        run: |
+          set +e
+          mkdir -p ci-logs
+          if [ -f /tmp/build.log ]; then
+            tail -n 800 /tmp/build.log > ci-logs/build-ipa.log
+          else
+            echo "no log captured" > ci-logs/build-ipa.log
+          fi
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git checkout -B ci-log
+          git add -f ci-logs
+          git commit -m "ci: build-ipa failure log"
+          git push -f origin ci-log
