@@ -76,7 +76,7 @@ final class UploadServiceTests: XCTestCase {
         let result = try await service.run(job) { recorder.append($0.progress) }
 
         XCTAssertEqual(result.state, .completed)
-        XCTAssertEqual(result.transferredBytes, data.count)
+        XCTAssertEqual(result.transferredBytes, Int64(data.count))
         XCTAssertEqual(result.parts.count, 3)
         XCTAssertEqual(mock.storedData(for: "dir/big.bin"), data)
 

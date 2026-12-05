@@ -343,7 +343,7 @@ final class MockR2Server: HTTPTransport, @unchecked Sendable {
                let end = Int(bounds[1]),
                start >= 0, start < object.data.count {
                 let clampedEnd = min(end, object.data.count - 1)
-                let slice = object.data.subdata(in: start...(clampedEnd))
+                let slice = object.data.subdata(in: start..<(clampedEnd + 1))
                 return HTTPResponse(
                     statusCode: 206,
                     headers: [

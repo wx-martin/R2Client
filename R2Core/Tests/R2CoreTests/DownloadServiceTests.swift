@@ -64,7 +64,7 @@ final class DownloadServiceTests: XCTestCase {
         let result = try await service.run(job) { recorder.append($0.progress) }
 
         XCTAssertEqual(result.state, .completed)
-        XCTAssertEqual(result.totalBytes, payload.count)
+        XCTAssertEqual(result.totalBytes, Int64(payload.count))
         XCTAssertEqual(try Data(contentsOf: target), payload)
         XCTAssertFalse(
             FileManager.default.fileExists(atPath: DownloadService.partialURL(for: target).path),
@@ -182,7 +182,7 @@ final class DownloadServiceTests: XCTestCase {
 
         XCTAssertEqual(result.state, .completed)
         XCTAssertEqual(try Data(contentsOf: target), payload)
-        XCTAssertEqual(result.totalBytes, payload.count)
+        XCTAssertEqual(result.totalBytes, Int64(payload.count))
     }
 
     func testMissingRemoteObjectFails() async throws {
