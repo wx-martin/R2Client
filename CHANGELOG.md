@@ -1,5 +1,12 @@
 # 更新说明
 
+## 1.1.1 (Build 3)
+
+### 修复
+
+- 列出对象、查询元信息、删除对象时返回 `403 SignatureDoesNotMatch`：无请求体的 GET / HEAD / DELETE 改为携带空 body 的 SHA-256，不再使用 `UNSIGNED-PAYLOAD`（R2 只接受后者用于带 body 的请求）
+- 预签名分享链接同步改用空 body 摘要
+
 ## 1.1.0 (Build 2)
 
 ### 新增

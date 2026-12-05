@@ -18,6 +18,9 @@ public final class R2Client: Sendable {
     private let region: String
     private let service = "s3"
 
+    /// SHA-256 of an empty body, required by R2 on bodiless requests.
+    static let emptyPayloadHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
     public init(
         config: R2Config,
         transport: HTTPTransport,
@@ -107,7 +110,7 @@ public final class R2Client: Sendable {
             path: objectPath(key),
             query: [],
             headers: [:],
-            payloadHash: SigV4.unsignedPayload
+            payloadHash: Self.emptyPayloadHash
         )
         return SigV4.presignedURL(
             request: request,
@@ -335,7 +338,10 @@ public final class R2Client: Sendable {
             let payloadHash: String
             switch payloadMode {
             case .unsigned:
-                payloadHash = SigV4.unsignedPayload
+                // Bodiless verbs must carry the empty-body digest. R2 rejects
+                // UNSIGNED-PAYLOAD on GET/HEAD/DELETE with
+                // "SignatureDoesNotMatch", even though S3 tolerates it.
+                payloadHash = body == nil ? Self.emptyPayloadHash : SigV4.unsignedPayload
             case .strict:
                 payloadHash = SHA256.hashHex(body ?? Data())
             }

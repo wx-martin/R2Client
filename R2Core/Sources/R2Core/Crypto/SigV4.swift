@@ -240,13 +240,11 @@ public enum SigV4 {
             query.append(("X-Amz-Security-Token", token))
         }
 
-        // For presigned URLs the payload marker participates as a query param
-        // on S3; R2 accepts UNSIGNED-PAYLOAD through the header form only, so
-        // the canonical payload here stays UNSIGNED-PAYLOAD.
+        // For presigned URLs the payload marker participates in the canonical
+        // request exactly as supplied by the caller.
         var effective = request
         effective.headers = ["host": request.host]
         effective.query = query
-        effective.payloadHash = unsignedPayload
 
         let canonical = canonicalRequest(effective)
         let toSign = stringToSign(canonicalRequest: canonical, amzDate: amzDate, scope: scope)
