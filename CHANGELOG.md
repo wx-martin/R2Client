@@ -1,5 +1,12 @@
 # 更新说明
 
+## 1.1.4 (Build 6)
+
+### 修复
+
+- 切换页面或进入目录时弹出「操作失败 cancelled」：文件列表用 `.task` 加载，离开页面会取消请求，这属于正常流程，不再当作错误提示
+- 所有异常提示统一过滤取消类错误（`CancellationError`、`URLError.cancelled`、`R2Error.cancelled`），避免掩盖真正的失败
+
 ## 1.1.3 (Build 5)
 
 ### 修复

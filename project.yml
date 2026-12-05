@@ -15,8 +15,8 @@ settings:
   base:
     SWIFT_VERSION: "5.9"
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
-    MARKETING_VERSION: "1.1.3"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.1.4"
+    CURRENT_PROJECT_VERSION: "6"
     GENERATE_INFOPLIST_FILE: NO
     ENABLE_BITCODE: NO
     SWIFT_STRICT_CONCURRENCY: minimal
@@ -38,8 +38,8 @@ targets:
       path: R2Client/Info.plist
       properties:
         CFBundleDisplayName: "R2 传输"
-        CFBundleShortVersionString: "1.1.3"
-        CFBundleVersion: "5"
+        CFBundleShortVersionString: "1.1.4"
+        CFBundleVersion: "6"
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

@@ -98,10 +98,13 @@ struct ObjectListView: View {
             let listing = try await model.list(prefix: prefix)
             objects = listing.objects
             prefixes = listing.prefixes
+            hasLoaded = true
         } catch {
+            // Leaving the screen cancels the `.task`; that is not a failure.
+            if Task.isCancelled { return }
+            if let urlError = error as? URLError, urlError.code == .cancelled { return }
             model.lastError = error.localizedDescription
         }
-        hasLoaded = true
     }
 
     private func delete(_ object: RemoteObject) async {

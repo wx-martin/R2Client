@@ -39,7 +39,7 @@ final class AppModel: ObservableObject {
                 await configure(with: stored)
             }
         } catch {
-            lastError = describe(error)
+            if !isCancellation(error) { lastError = describe(error) }
         }
         await refreshJobs()
         refreshDatabaseSize()
@@ -51,7 +51,7 @@ final class AppModel: ObservableObject {
             try stored.config.validate()
         } catch {
             isConfigured = false
-            lastError = describe(error)
+            if !isCancellation(error) { lastError = describe(error) }
             return
         }
 
@@ -106,6 +106,16 @@ final class AppModel: ObservableObject {
         rates[job.id] = meter.bytesPerSecond()
     }
 
+    /// Cancellation is a normal consequence of leaving a screen or pausing a
+    /// transfer. Surfacing it as a failure alert is wrong, so every catch
+    /// filters it out.
+    private func isCancellation(_ error: Error) -> Bool {
+        if error is CancellationError { return true }
+        if let urlError = error as? URLError, urlError.code == .cancelled { return true }
+        if let r2Error = error as? R2Error, case .cancelled = r2Error { return true }
+        return false
+    }
+
     /// Includes the underlying domain and code so a failure can be identified
     /// without attaching a debugger.
     private func describe(_ error: Error) -> String {
@@ -138,7 +148,7 @@ final class AppModel: ObservableObject {
             )
             await refreshJobs()
         } catch {
-            lastError = describe(error)
+            if !isCancellation(error) { lastError = describe(error) }
         }
     }
 
@@ -155,7 +165,7 @@ final class AppModel: ObservableObject {
             await refreshJobs()
             showToast("已加入下载队列")
         } catch {
-            lastError = describe(error)
+            if !isCancellation(error) { lastError = describe(error) }
         }
     }
 
@@ -179,7 +189,7 @@ final class AppModel: ObservableObject {
                 )
                 queued += 1
             } catch {
-                lastError = describe(error)
+                if !isCancellation(error) { lastError = describe(error) }
             }
         }
         await refreshJobs()
@@ -304,7 +314,7 @@ final class AppModel: ObservableObject {
                 try await engine.remove(job.id)
             }
         } catch {
-            lastError = describe(error)
+            if !isCancellation(error) { lastError = describe(error) }
         }
         await refreshJobs()
     }
@@ -313,7 +323,7 @@ final class AppModel: ObservableObject {
         do {
             try store.deleteCompleted()
         } catch {
-            lastError = describe(error)
+            if !isCancellation(error) { lastError = describe(error) }
         }
         await refreshJobs()
         refreshDatabaseSize()
