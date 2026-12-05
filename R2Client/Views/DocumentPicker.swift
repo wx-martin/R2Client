@@ -16,6 +16,7 @@ struct DocumentPicker: UIViewControllerRepresentable {
     let contentTypes: [UTType]
     let onPick: ([URL]) -> Void
     let onCancel: () -> Void
+    let onFailure: (String) -> Void
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker = UIDocumentPickerViewController(
@@ -33,16 +34,22 @@ struct DocumentPicker: UIViewControllerRepresentable {
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onPick: onPick, onCancel: onCancel)
+        Coordinator(onPick: onPick, onCancel: onCancel, onFailure: onFailure)
     }
 
     final class Coordinator: NSObject, UIDocumentPickerDelegate {
         private let onPick: ([URL]) -> Void
         private let onCancel: () -> Void
+        private let onFailure: (String) -> Void
 
-        init(onPick: @escaping ([URL]) -> Void, onCancel: @escaping () -> Void) {
+        init(
+            onPick: @escaping ([URL]) -> Void,
+            onCancel: @escaping () -> Void,
+            onFailure: @escaping (String) -> Void
+        ) {
             self.onPick = onPick
             self.onCancel = onCancel
+            self.onFailure = onFailure
         }
 
         func documentPicker(
@@ -54,26 +61,52 @@ struct DocumentPicker: UIViewControllerRepresentable {
                 return
             }
 
-            // Copy while the picker is still on screen: an `asCopy` URL lives
-            // in the system's temporary area and can be reaped once the picker
-            // dismisses. Each file gets its own directory so the original
-            // filename survives as the last path component.
+            // Copy while the picker is still on screen. Even in `asCopy` mode a
+            // provider may still gate the URL behind a security scope, and the
+            // file can be reaped once the picker dismisses.
             var copied: [URL] = []
             copied.reserveCapacity(urls.count)
+            var failures: [String] = []
+
             for url in urls {
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+
+                // `asCopy` already materialises the file inside our own
+                // container, where it stays readable after the picker closes.
+                // Copying it a second time would duplicate a multi-gigabyte
+                // file and halve the free space, so reuse it directly.
+                if url.path.hasPrefix(NSHomeDirectory()) {
+                    copied.append(url)
+                    continue
+                }
+
+                let name = url.lastPathComponent.isEmpty
+                    ? "file-\(UUID().uuidString.prefix(8))"
+                    : url.lastPathComponent
                 let directory = FileManager.default.temporaryDirectory
                     .appendingPathComponent(UUID().uuidString, isDirectory: true)
+                let destination = directory.appendingPathComponent(name)
+
                 do {
                     try FileManager.default.createDirectory(
                         at: directory,
                         withIntermediateDirectories: true
                     )
-                    let destination = directory.appendingPathComponent(url.lastPathComponent)
                     try FileManager.default.copyItem(at: url, to: destination)
                     copied.append(destination)
                 } catch {
-                    copied.append(url)
+                    failures.append("\(name)：\(error.localizedDescription)")
                 }
+            }
+
+            if copied.isEmpty {
+                onFailure(
+                    failures.isEmpty
+                        ? "没有读取到可上传的文件"
+                        : "无法读取所选文件\n" + failures.joined(separator: "\n")
+                )
+                return
             }
             onPick(copied)
         }

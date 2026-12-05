@@ -78,7 +78,11 @@ struct TransferListView: View {
                         showImporter = false
                         Task { await model.uploadMany(fileURLs: urls) }
                     },
-                    onCancel: { showImporter = false }
+                    onCancel: { showImporter = false },
+                    onFailure: { message in
+                        showImporter = false
+                        model.lastError = message
+                    }
                 )
                 .ignoresSafeArea()
             }
