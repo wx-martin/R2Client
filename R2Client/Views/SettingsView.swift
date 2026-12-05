@@ -116,6 +116,11 @@ struct SettingsView: View {
                         Task { await model.clearFinished() }
                     }
                 }
+
+                Section("关于") {
+                    LabeledContent("版本", value: AppInfo.display)
+                    LabeledContent("认证模式", value: model.credentials?.config.authMode.displayName ?? "未配置")
+                }
             }
             .navigationTitle("设置")
             .task {

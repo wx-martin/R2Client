@@ -67,13 +67,17 @@ enum Persistence {
     }
 
     /// Stable, collision-free object key for a file arriving from outside.
+    ///
+    /// The filename is the last path component so the transfer list shows the
+    /// original name; uniqueness comes from a per-file directory.
     static func uploadKey(for name: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         formatter.dateFormat = "yyyy-MM-dd"
         let day = formatter.string(from: Date())
-        let suffix = UUID().uuidString.prefix(8)
-        return "uploads/\(day)/\(suffix)-\(name)"
+        let safeName = (name as NSString).lastPathComponent
+        let fallback = safeName.isEmpty ? "file-\(UUID().uuidString.prefix(8))" : safeName
+        return "uploads/\(day)/\(UUID().uuidString)/\(fallback)"
     }
 }

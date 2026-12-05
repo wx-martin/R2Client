@@ -74,9 +74,9 @@ struct TransferListView: View {
             .sheet(isPresented: $showImporter) {
                 DocumentPicker(
                     contentTypes: UTType.uploadable,
-                    onPick: { url in
+                    onPick: { urls in
                         showImporter = false
-                        Task { await upload(url) }
+                        Task { await model.uploadMany(fileURLs: urls) }
                     },
                     onCancel: { showImporter = false }
                 )
@@ -105,24 +105,7 @@ struct TransferListView: View {
     private func upload(_ url: URL) async {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-
-        let temporary = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString + "-" + url.lastPathComponent)
-        try? FileManager.default.removeItem(at: temporary)
-        do {
-            try FileManager.default.copyItem(at: url, to: temporary)
-        } catch {
-            model.lastError = "无法读取所选文件：\(error.localizedDescription)"
-            return
-        }
-
-        let contentType = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType
-            ?? "application/octet-stream"
-        await model.upload(
-            fileURL: temporary,
-            key: Persistence.uploadKey(for: url.lastPathComponent),
-            contentType: contentType
-        )
+        await model.uploadMany(fileURLs: [url])
     }
 }
 

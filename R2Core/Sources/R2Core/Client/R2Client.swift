@@ -90,6 +90,35 @@ public final class R2Client: Sendable {
         try ensureSuccess(response)
     }
 
+    /// Time-limited GET URL for sharing.
+    ///
+    /// Only meaningful with S3 credentials: the URL carries a SigV4 signature
+    /// we can compute locally. In API key mode the proxy owns signing, so this
+    /// returns nil and the caller should share the proxy path instead.
+    public func presignedGetURL(key: String, expiresIn: Int = 3600) -> URL? {
+        guard config.authMode == .s3Credentials,
+              let endpoint = config.resolvedEndpoint,
+              let host = hostHeader else { return nil }
+        _ = endpoint
+
+        let request = SigV4.SignableRequest(
+            method: "GET",
+            host: host,
+            path: objectPath(key),
+            query: [],
+            headers: [:],
+            payloadHash: SigV4.unsignedPayload
+        )
+        return SigV4.presignedURL(
+            request: request,
+            credentials: config.credentials,
+            region: region,
+            service: service,
+            date: clock(),
+            expiresIn: expiresIn
+        )
+    }
+
     // MARK: - Listing
 
     public func listObjectsV2(

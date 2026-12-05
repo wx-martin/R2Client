@@ -2,13 +2,16 @@ import SwiftUI
 import R2Core
 
 struct BrowserView: View {
-    @State private var path: [String] = []
+    @State private var path = NavigationPath()
 
     var body: some View {
         NavigationStack(path: $path) {
             ObjectListView(prefix: "")
                 .navigationDestination(for: String.self) { prefix in
                     ObjectListView(prefix: prefix)
+                }
+                .navigationDestination(for: RemoteObject.self) { object in
+                    ObjectDetailView(object: object)
                 }
         }
     }
@@ -52,12 +55,21 @@ struct ObjectListView: View {
                 }
 
                 ForEach(objects) { object in
-                    Button {
-                        Task { await model.download(key: object.key) }
-                    } label: {
+                    NavigationLink(value: object) {
                         ObjectRow(object: object)
                     }
-                    .buttonStyle(.plain)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            Task { await delete(object) }
+                        } label: {
+                            Label("删除", systemImage: "trash")
+                        }
+                        Button {
+                            Task { await model.download(key: object.key) }
+                        } label: {
+                            Label("下载", systemImage: "arrow.down.circle")
+                        }
+                    }
                 }
             }
         }
@@ -91,6 +103,15 @@ struct ObjectListView: View {
         }
         hasLoaded = true
     }
+
+    private func delete(_ object: RemoteObject) async {
+        do {
+            try await model.deleteObject(key: object.key)
+            await load()
+        } catch {
+            model.lastError = error.localizedDescription
+        }
+    }
 }
 
 struct ObjectRow: View {
@@ -98,8 +119,8 @@ struct ObjectRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "doc")
-                .foregroundStyle(.secondary)
+            Image(systemName: iconName)
+                .foregroundStyle(.tint)
                 .frame(width: 22)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -107,21 +128,49 @@ struct ObjectRow: View {
                     .font(.subheadline)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
-                Text(ByteFormatter.string(object.size))
+                Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-
-            Spacer()
-
-            Image(systemName: "arrow.down.circle")
-                .foregroundStyle(.tint)
         }
-        .contentShape(Rectangle())
     }
 
     private var name: String {
         let last = (object.key as NSString).lastPathComponent
         return last.isEmpty ? object.key : last
+    }
+
+    private var subtitle: String {
+        var pieces = [ByteFormatter.string(object.size)]
+        if let date = object.lastModified {
+            pieces.append(date.formatted(date: .numeric, time: .omitted))
+        }
+        return pieces.joined(separator: " · ")
+    }
+
+    private var iconName: String {
+        switch (object.key as NSString).pathExtension.lowercased() {
+        case "jpg", "jpeg", "png", "heic", "heif", "gif", "webp", "tiff":
+            return "photo"
+        case "mp4", "mov", "m4v", "avi", "mkv":
+            return "film"
+        case "pdf":
+            return "doc.richtext"
+        case "txt", "md", "json", "xml", "log", "csv":
+            return "doc.text"
+        case "zip", "rar", "7z", "tar", "gz", "bz2":
+            return "archivebox"
+        case "mp3", "wav", "m4a", "aac", "flac":
+            return "waveform"
+        case "doc", "docx", "pages":
+            return "doc"
+        case "xls", "xlsx", "numbers":
+            return "tablecells"
+        case "ppt", "pptx", "key":
+            return "rectangle.on.rectangle"
+        default:
+            return "doc"
+        }
     }
 }

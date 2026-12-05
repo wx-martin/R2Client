@@ -13,6 +13,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var isConfigured = false
     @Published private(set) var databaseSize: Int64 = 0
     @Published var lastError: String?
+    @Published var toast: String?
 
     private let store: any DataStore
     private var engine: TransferEngine?
@@ -21,6 +22,7 @@ final class AppModel: ObservableObject {
     private var didBootstrap = false
     private var rateMeters: [UUID: RateMeter] = [:]
     private var lastTransferred: [UUID: Int64] = [:]
+    private var toastTask: Task<Void, Never>?
 
     nonisolated init(store: any DataStore = Persistence.makeStore()) {
         self.store = store
@@ -151,8 +153,74 @@ final class AppModel: ObservableObject {
         do {
             _ = try await engine.enqueueDownload(objectKey: key, destination: destination)
             await refreshJobs()
+            showToast("已加入下载队列")
         } catch {
             lastError = describe(error)
+        }
+    }
+
+    /// Queues several picked files at once.
+    func uploadMany(fileURLs: [URL]) async {
+        guard !fileURLs.isEmpty else { return }
+        guard let engine else {
+            lastError = "请先在设置中配置账户"
+            return
+        }
+
+        var queued = 0
+        for url in fileURLs {
+            let contentType = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType
+                ?? "application/octet-stream"
+            do {
+                _ = try await engine.enqueueUpload(
+                    fileURL: url,
+                    objectKey: Persistence.uploadKey(for: url.lastPathComponent),
+                    contentType: contentType
+                )
+                queued += 1
+            } catch {
+                lastError = describe(error)
+            }
+        }
+        await refreshJobs()
+        guard queued > 0 else { return }
+        showToast(queued == 1 ? "已加入上传队列" : "已加入 \(queued) 个上传任务")
+    }
+
+    // MARK: - Object management
+
+    func deleteObject(key: String) async throws {
+        guard let client else { throw R2Error.notConfigured }
+        try await client.deleteObject(key: key)
+        showToast("已删除")
+    }
+
+    func presignedURL(for key: String, expiresIn: Int = 3600) -> URL? {
+        client?.presignedGetURL(key: key, expiresIn: expiresIn)
+    }
+
+    /// Downloads a small object to a temporary file so QuickLook can render it.
+    func fetchForPreview(key: String, maxBytes: Int64 = 50 * 1024 * 1024) async throws -> URL {
+        guard let client else { throw R2Error.notConfigured }
+        let head = try await client.headObject(key: key)
+        guard head.size <= maxBytes else {
+            throw R2Error.unknown("文件超过 50 MB，请先下载再查看")
+        }
+        let data = try await client.getObject(key: key)
+        let name = (key as NSString).lastPathComponent
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("preview-\(UUID().uuidString)-\(name)")
+        try data.write(to: url)
+        return url
+    }
+
+    func showToast(_ message: String) {
+        toast = message
+        toastTask?.cancel()
+        toastTask = Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled else { return }
+            toast = nil
         }
     }
 

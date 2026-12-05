@@ -28,6 +28,16 @@ struct RootView: View {
         .onOpenURL { url in
             Task { await model.handleIncomingFile(url) }
         }
+        .overlay(alignment: .top) {
+            if let toast = model.toast {
+                ToastView(message: toast)
+                    .padding(.top, 8)
+                    .padding(.horizontal, 16)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: model.toast)
         .alert(
             "操作失败",
             isPresented: Binding(

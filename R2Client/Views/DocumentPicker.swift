@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 /// which needs no entitlement and yields a plain readable URL.
 struct DocumentPicker: UIViewControllerRepresentable {
     let contentTypes: [UTType]
-    let onPick: (URL) -> Void
+    let onPick: ([URL]) -> Void
     let onCancel: () -> Void
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
@@ -22,7 +22,7 @@ struct DocumentPicker: UIViewControllerRepresentable {
             forOpeningContentTypes: contentTypes,
             asCopy: true
         )
-        picker.allowsMultipleSelection = false
+        picker.allowsMultipleSelection = true
         picker.shouldShowFileExtensions = true
         picker.delegate = context.coordinator
         return picker
@@ -37,10 +37,10 @@ struct DocumentPicker: UIViewControllerRepresentable {
     }
 
     final class Coordinator: NSObject, UIDocumentPickerDelegate {
-        private let onPick: (URL) -> Void
+        private let onPick: ([URL]) -> Void
         private let onCancel: () -> Void
 
-        init(onPick: @escaping (URL) -> Void, onCancel: @escaping () -> Void) {
+        init(onPick: @escaping ([URL]) -> Void, onCancel: @escaping () -> Void) {
             self.onPick = onPick
             self.onCancel = onCancel
         }
@@ -49,24 +49,33 @@ struct DocumentPicker: UIViewControllerRepresentable {
             _ controller: UIDocumentPickerViewController,
             didPickDocumentsAt urls: [URL]
         ) {
-            guard let url = urls.first else {
+            guard !urls.isEmpty else {
                 onCancel()
                 return
             }
 
             // Copy while the picker is still on screen: an `asCopy` URL lives
             // in the system's temporary area and can be reaped once the picker
-            // dismisses, which surfaced as a failed transfer.
-            let destination = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString + "-" + url.lastPathComponent)
-            do {
-                try FileManager.default.copyItem(at: url, to: destination)
-                onPick(destination)
-            } catch {
-                // Fall back to the source URL so the caller can surface the
-                // real error instead of silently losing the selection.
-                onPick(url)
+            // dismisses. Each file gets its own directory so the original
+            // filename survives as the last path component.
+            var copied: [URL] = []
+            copied.reserveCapacity(urls.count)
+            for url in urls {
+                let directory = FileManager.default.temporaryDirectory
+                    .appendingPathComponent(UUID().uuidString, isDirectory: true)
+                do {
+                    try FileManager.default.createDirectory(
+                        at: directory,
+                        withIntermediateDirectories: true
+                    )
+                    let destination = directory.appendingPathComponent(url.lastPathComponent)
+                    try FileManager.default.copyItem(at: url, to: destination)
+                    copied.append(destination)
+                } catch {
+                    copied.append(url)
+                }
             }
+            onPick(copied)
         }
 
         func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {

@@ -134,7 +134,7 @@ public struct TransferJob: Identifiable, Codable, Sendable, Equatable, Hashable 
 }
 
 /// Result of a `listObjectsV2` page.
-public struct RemoteObject: Identifiable, Codable, Sendable, Equatable {
+public struct RemoteObject: Identifiable, Codable, Sendable, Equatable, Hashable {
     public var key: String
     public var size: Int64
     public var lastModified: Date?
