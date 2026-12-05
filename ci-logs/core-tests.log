@@ -1,0 +1,464 @@
+Building for debugging...
+[0/7] /Users/runner/work/R2Client/R2Client/R2Core/.build/arm64-apple-macosx/debug/R2CorePackageTests.derived/runner.swift
+[0/7] Write sources
+[4/7] Write swift-version--79AA4F9932D1E87A.txt
+[6/21] Emitting module R2Core
+[7/27] Compiling R2Core HMACSHA256.swift
+[8/27] Compiling R2Core Hex.swift
+[9/27] Compiling R2Core SHA256.swift
+[10/27] Compiling R2Core SigV4.swift
+[11/27] Compiling R2Core HTTPTypes.swift
+[12/27] Compiling R2Core SimpleXML.swift
+[13/27] Compiling R2Core R2Client.swift
+[14/27] Compiling R2Core Models.swift
+[15/27] Compiling R2Core Planner.swift
+[16/27] Compiling R2Core R2Config.swift
+[17/27] Compiling R2Core R2Error.swift
+[18/27] Compiling R2Core RateMeter.swift
+[19/27] Compiling R2Core RetryPolicy.swift
+[20/27] Compiling R2Core DownloadService.swift
+[21/27] Compiling R2Core TransferEngine.swift
+[22/27] Compiling R2Core UploadService.swift
+[23/27] Compiling R2Core MemoryTransferStore.swift
+[24/27] Compiling R2Core SQLiteStore.swift
+[25/27] Compiling R2Core TransferStore.swift
+[26/36] Emitting module R2CoreTests
+[27/39] Compiling R2CoreTests TransferEngineTests.swift
+[28/39] Compiling R2CoreTests UploadServiceTests.swift
+[29/39] Compiling R2CoreTests XMLAndFormattingTests.swift
+[30/39] Compiling R2CoreTests PlannerTests.swift
+[31/39] Compiling R2CoreTests R2ClientTests.swift
+[32/39] Compiling R2CoreTests RetryPolicyTests.swift
+[33/39] Compiling R2CoreTests SigV4Tests.swift
+[34/39] Compiling R2CoreTests AuthModeTests.swift
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:93:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 91 | 
+ 92 |     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+ 93 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 94 |         requestCount += 1
+ 95 |         requests.append(request)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:106:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+104 |         }
+105 |         let status = failureStatus
+106 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+107 | 
+108 |         if shouldFail {
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                  `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:65: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                                                                 `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[35/39] Compiling R2CoreTests CryptoTests.swift
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:93:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 91 | 
+ 92 |     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+ 93 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 94 |         requestCount += 1
+ 95 |         requests.append(request)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:106:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+104 |         }
+105 |         let status = failureStatus
+106 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+107 | 
+108 |         if shouldFail {
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                  `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:65: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                                                                 `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[36/39] Compiling R2CoreTests DownloadServiceTests.swift
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:93:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 91 | 
+ 92 |     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+ 93 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 94 |         requestCount += 1
+ 95 |         requests.append(request)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:106:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+104 |         }
+105 |         let status = failureStatus
+106 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+107 | 
+108 |         if shouldFail {
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                  `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:65: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                                                                 `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[37/39] Compiling R2CoreTests MockR2Server.swift
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:93:14: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 91 | 
+ 92 |     func send(_ request: HTTPRequest) async throws -> HTTPResponse {
+ 93 |         lock.lock()
+    |              `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+ 94 |         requestCount += 1
+ 95 |         requests.append(request)
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:106:14: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+104 |         }
+105 |         let status = failureStatus
+106 |         lock.unlock()
+    |              `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+107 | 
+108 |         if shouldFail {
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:18: warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                  `- warning: instance method 'lock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.lock:2:11: note: 'lock()' declared here
+1 | class NSLock {
+2 | open func lock()}
+  |           `- note: 'lock()' declared here
+3 | 
+
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/Helpers/MockR2Server.swift:159:65: warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+157 |             return getObject(key: key, request: request)
+158 |         case "DELETE":
+159 |             lock.lock(); objects.removeValue(forKey: key); lock.unlock()
+    |                                                                 `- warning: instance method 'unlock' is unavailable from asynchronous contexts; Use async-safe scoped locking instead; this is an error in the Swift 6 language mode
+160 |             return textResponse(204)
+161 |         default:
+
+Foundation.NSLock.unlock:2:11: note: 'unlock()' declared here
+1 | class NSLock {
+2 | open func unlock()}
+  |           `- note: 'unlock()' declared here
+3 | 
+[38/41] Emitting module R2CorePackageTests
+[39/41] Compiling R2CorePackageTests runner.swift
+[39/41] Write Objects.LinkFileList
+[40/41] Linking R2CorePackageTests
+Build complete! (18.08s)
+Test Suite 'All tests' started at 2026-12-05 06:26:02.625.
+Test Suite 'R2CorePackageTests.xctest' started at 2026-12-05 06:26:02.626.
+Test Suite 'AuthModeTests' started at 2026-12-05 06:26:02.626.
+Test Case '-[R2CoreTests.AuthModeTests testAPIKeyModeMultipartUsesSamePaths]' started.
+/Users/runner/work/R2Client/R2Client/R2Core/Sources/R2Core/Services/UploadService.swift:353: error: -[R2CoreTests.AuthModeTests testAPIKeyModeMultipartUsesSamePaths] : failed: caught error: "http(status: 400, code: Optional("InvalidPartOrder"), message: "<Error><Code>InvalidPartOrder</Code></Error>")"
+Test Case '-[R2CoreTests.AuthModeTests testAPIKeyModeMultipartUsesSamePaths]' failed (3.241 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testAPIKeyModeRoundTripsThroughJSON]' started.
+Test Case '-[R2CoreTests.AuthModeTests testAPIKeyModeRoundTripsThroughJSON]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testAPIKeyModeUsesConfiguredHeaderAndSkipsSigV4]' started.
+Test Case '-[R2CoreTests.AuthModeTests testAPIKeyModeUsesConfiguredHeaderAndSkipsSigV4]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testBearerHeaderFormatting]' started.
+Test Case '-[R2CoreTests.AuthModeTests testBearerHeaderFormatting]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testLegacyConfigWithoutAuthModeDecodesAsS3]' started.
+Test Case '-[R2CoreTests.AuthModeTests testLegacyConfigWithoutAuthModeDecodesAsS3]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testS3ModeDoesNotSendAPIKeyHeader]' started.
+Test Case '-[R2CoreTests.AuthModeTests testS3ModeDoesNotSendAPIKeyHeader]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testS3ModeStillRejectsEmptySecret]' started.
+Test Case '-[R2CoreTests.AuthModeTests testS3ModeStillRejectsEmptySecret]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testValidationRequiresAPIKeyInAPIKeyMode]' started.
+Test Case '-[R2CoreTests.AuthModeTests testValidationRequiresAPIKeyInAPIKeyMode]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.AuthModeTests testValidationRequiresEndpointInAPIKeyMode]' started.
+Test Case '-[R2CoreTests.AuthModeTests testValidationRequiresEndpointInAPIKeyMode]' passed (0.000 seconds).
+Test Suite 'AuthModeTests' failed at 2026-12-05 06:26:05.871.
+	 Executed 9 tests, with 1 failure (1 unexpected) in 3.244 (3.244) seconds
+Test Suite 'ByteFormatterTests' started at 2026-12-05 06:26:05.871.
+Test Case '-[R2CoreTests.ByteFormatterTests testByteFormatting]' started.
+Test Case '-[R2CoreTests.ByteFormatterTests testByteFormatting]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.ByteFormatterTests testRateMeterAveragesOverWindow]' started.
+Test Case '-[R2CoreTests.ByteFormatterTests testRateMeterAveragesOverWindow]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.ByteFormatterTests testSpeedFormatting]' started.
+Test Case '-[R2CoreTests.ByteFormatterTests testSpeedFormatting]' passed (0.000 seconds).
+Test Suite 'ByteFormatterTests' passed at 2026-12-05 06:26:05.871.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'CryptoTests' started at 2026-12-05 06:26:05.871.
+Test Case '-[R2CoreTests.CryptoTests testHMACKnownVectors]' started.
+Test Case '-[R2CoreTests.CryptoTests testHMACKnownVectors]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.CryptoTests testSHA256FileHashingMatchesInMemory]' started.
+Test Case '-[R2CoreTests.CryptoTests testSHA256FileHashingMatchesInMemory]' passed (0.299 seconds).
+Test Case '-[R2CoreTests.CryptoTests testSHA256IncrementalMatchesOneShot]' started.
+Test Case '-[R2CoreTests.CryptoTests testSHA256IncrementalMatchesOneShot]' passed (0.042 seconds).
+Test Case '-[R2CoreTests.CryptoTests testSHA256KnownVectors]' started.
+Test Case '-[R2CoreTests.CryptoTests testSHA256KnownVectors]' passed (0.001 seconds).
+Test Suite 'CryptoTests' passed at 2026-12-05 06:26:06.214.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.343 (0.343) seconds
+Test Suite 'DownloadServiceTests' started at 2026-12-05 06:26:06.214.
+Test Case '-[R2CoreTests.DownloadServiceTests testChunkedDownloadWritesExactBytes]' started.
+Test Case '-[R2CoreTests.DownloadServiceTests testChunkedDownloadWritesExactBytes]' passed (6.169 seconds).
+Test Case '-[R2CoreTests.DownloadServiceTests testMissingRemoteObjectFails]' started.
+Test Case '-[R2CoreTests.DownloadServiceTests testMissingRemoteObjectFails]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.DownloadServiceTests testRemoteChangeDiscardsStaleProgress]' started.
+Test Case '-[R2CoreTests.DownloadServiceTests testRemoteChangeDiscardsStaleProgress]' passed (1.575 seconds).
+Test Case '-[R2CoreTests.DownloadServiceTests testResumeContinuesFromPartialChunks]' started.
+Test Case '-[R2CoreTests.DownloadServiceTests testResumeContinuesFromPartialChunks]' passed (6.121 seconds).
+Test Case '-[R2CoreTests.DownloadServiceTests testSingleChunkDownloadUsesWholeObjectPath]' started.
+Test Case '-[R2CoreTests.DownloadServiceTests testSingleChunkDownloadUsesWholeObjectPath]' passed (1.066 seconds).
+Test Suite 'DownloadServiceTests' passed at 2026-12-05 06:26:21.146.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 14.932 (14.932) seconds
+Test Suite 'PlannerTests' started at 2026-12-05 06:26:21.146.
+Test Case '-[R2CoreTests.PlannerTests testCompletedBytesIgnoresOverflow]' started.
+Test Case '-[R2CoreTests.PlannerTests testCompletedBytesIgnoresOverflow]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testDownloadChunksCoverFile]' started.
+Test Case '-[R2CoreTests.PlannerTests testDownloadChunksCoverFile]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testDownloadChunksDropStaleLayoutWhenFileShrinks]' started.
+Test Case '-[R2CoreTests.PlannerTests testDownloadChunksDropStaleLayoutWhenFileShrinks]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testDownloadChunksPreservePartialProgress]' started.
+Test Case '-[R2CoreTests.PlannerTests testDownloadChunksPreservePartialProgress]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testEmptyInputProducesNoParts]' started.
+Test Case '-[R2CoreTests.PlannerTests testEmptyInputProducesNoParts]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testMultipartThresholdBoundary]' started.
+Test Case '-[R2CoreTests.PlannerTests testMultipartThresholdBoundary]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testNextMissingPart]' started.
+Test Case '-[R2CoreTests.PlannerTests testNextMissingPart]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testPartSizeGrowsToRespectMaximumPartCount]' started.
+Test Case '-[R2CoreTests.PlannerTests testPartSizeGrowsToRespectMaximumPartCount]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testPartSizeIsClampedToS3Minimum]' started.
+Test Case '-[R2CoreTests.PlannerTests testPartSizeIsClampedToS3Minimum]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testPlanCoversFileExactlyWithRemainder]' started.
+Test Case '-[R2CoreTests.PlannerTests testPlanCoversFileExactlyWithRemainder]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.PlannerTests testSinglePartWhenFileSmallerThanPartSize]' started.
+Test Case '-[R2CoreTests.PlannerTests testSinglePartWhenFileSmallerThanPartSize]' passed (0.000 seconds).
+Test Suite 'PlannerTests' passed at 2026-12-05 06:26:21.148.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'R2ClientTests' started at 2026-12-05 06:26:21.148.
+Test Case '-[R2CoreTests.R2ClientTests testDeleteRemovesObject]' started.
+Test Case '-[R2CoreTests.R2ClientTests testDeleteRemovesObject]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.R2ClientTests testHeadObjectReportsMetadata]' started.
+Test Case '-[R2CoreTests.R2ClientTests testHeadObjectReportsMetadata]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.R2ClientTests testListObjectsWithPrefixAndDelimiter]' started.
+Test Case '-[R2CoreTests.R2ClientTests testListObjectsWithPrefixAndDelimiter]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.R2ClientTests testPutObjectReturnsETag]' started.
+Test Case '-[R2CoreTests.R2ClientTests testPutObjectReturnsETag]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.R2ClientTests testRangeReadReturnsExactWindow]' started.
+Test Case '-[R2CoreTests.R2ClientTests testRangeReadReturnsExactWindow]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.R2ClientTests testRequestCarriesSignatureHeaders]' started.
+Test Case '-[R2CoreTests.R2ClientTests testRequestCarriesSignatureHeaders]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.R2ClientTests testValidationAcceptsCompleteConfig]' started.
+Test Case '-[R2CoreTests.R2ClientTests testValidationAcceptsCompleteConfig]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.R2ClientTests testValidationRejectsEmptyBucket]' started.
+Test Case '-[R2CoreTests.R2ClientTests testValidationRejectsEmptyBucket]' passed (0.000 seconds).
+Test Suite 'R2ClientTests' passed at 2026-12-05 06:26:21.159.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'RetryPolicyTests' started at 2026-12-05 06:26:21.159.
+Test Case '-[R2CoreTests.RetryPolicyTests testCancellationIsNeverRetried]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testCancellationIsNeverRetried]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.RetryPolicyTests testExponentialSchedule]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testExponentialSchedule]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.RetryPolicyTests testFirstAttemptHasNoDelay]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testFirstAttemptHasNoDelay]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.RetryPolicyTests testJitterScalesDown]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testJitterScalesDown]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.RetryPolicyTests testRetrierGivesUpOnPermanentError]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testRetrierGivesUpOnPermanentError]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.RetryPolicyTests testRetrierSucceedsAfterTransientFailures]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testRetrierSucceedsAfterTransientFailures]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.RetryPolicyTests testRetryabilityMatrix]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testRetryabilityMatrix]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.RetryPolicyTests testStopsAtMaxAttempts]' started.
+Test Case '-[R2CoreTests.RetryPolicyTests testStopsAtMaxAttempts]' passed (0.000 seconds).
+Test Suite 'RetryPolicyTests' passed at 2026-12-05 06:26:21.160.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SigV4Tests' started at 2026-12-05 06:26:21.160.
+Test Case '-[R2CoreTests.SigV4Tests testCanonicalQueryIsSortedAndEncoded]' started.
+Test Case '-[R2CoreTests.SigV4Tests testCanonicalQueryIsSortedAndEncoded]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.SigV4Tests testOfficialGetWithRangeSignature]' started.
+Test Case '-[R2CoreTests.SigV4Tests testOfficialGetWithRangeSignature]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.SigV4Tests testOfficialPutObjectSignature]' started.
+Test Case '-[R2CoreTests.SigV4Tests testOfficialPutObjectSignature]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.SigV4Tests testSessionTokenIsSigned]' started.
+Test Case '-[R2CoreTests.SigV4Tests testSessionTokenIsSigned]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.SigV4Tests testTimestampFormat]' started.
+Test Case '-[R2CoreTests.SigV4Tests testTimestampFormat]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.SigV4Tests testURIPercentEncodingOfObjectKeys]' started.
+Test Case '-[R2CoreTests.SigV4Tests testURIPercentEncodingOfObjectKeys]' passed (0.000 seconds).
+Test Suite 'SigV4Tests' passed at 2026-12-05 06:26:21.166.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.006 (0.006) seconds
+Test Suite 'SimpleXMLTests' started at 2026-12-05 06:26:21.166.
+Test Case '-[R2CoreTests.SimpleXMLTests testEntitiesAndCDATA]' started.
+Test Case '-[R2CoreTests.SimpleXMLTests testEntitiesAndCDATA]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.SimpleXMLTests testExtractsValuesInOrder]' started.
+Test Case '-[R2CoreTests.SimpleXMLTests testExtractsValuesInOrder]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.SimpleXMLTests testHeaderValueNormalization]' started.
+Test Case '-[R2CoreTests.SimpleXMLTests testHeaderValueNormalization]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.SimpleXMLTests testHTTPDateParsing]' started.
+Test Case '-[R2CoreTests.SimpleXMLTests testHTTPDateParsing]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.SimpleXMLTests testMissingTagReturnsNil]' started.
+Test Case '-[R2CoreTests.SimpleXMLTests testMissingTagReturnsNil]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.SimpleXMLTests testNestedBlocks]' started.
+Test Case '-[R2CoreTests.SimpleXMLTests testNestedBlocks]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.SimpleXMLTests testQuotedETagNormalization]' started.
+Test Case '-[R2CoreTests.SimpleXMLTests testQuotedETagNormalization]' passed (0.000 seconds).
+Test Suite 'SimpleXMLTests' passed at 2026-12-05 06:26:21.168.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'TransferEngineTests' started at 2026-12-05 06:26:21.168.
+Test Case '-[R2CoreTests.TransferEngineTests testCancelDoesNotOverwriteCompletedJob]' started.
+Test Case '-[R2CoreTests.TransferEngineTests testCancelDoesNotOverwriteCompletedJob]' passed (0.000 seconds).
+Test Case '-[R2CoreTests.TransferEngineTests testCancelMarksJobCancelled]' started.
+Test Case '-[R2CoreTests.TransferEngineTests testCancelMarksJobCancelled]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.TransferEngineTests testDuplicateEnqueueReusesResumableJob]' started.
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/TransferEngineTests.swift:46: error: -[R2CoreTests.TransferEngineTests testDuplicateEnqueueReusesResumableJob] : failed - condition not met within 30.0s
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/TransferEngineTests.swift:47: error: -[R2CoreTests.TransferEngineTests testDuplicateEnqueueReusesResumableJob] : failed: caught error: "unknown("timeout")"
+Test Case '-[R2CoreTests.TransferEngineTests testDuplicateEnqueueReusesResumableJob]' failed (30.028 seconds).
+Test Case '-[R2CoreTests.TransferEngineTests testEnqueueDownloadCompletes]' started.
+Test Case '-[R2CoreTests.TransferEngineTests testEnqueueDownloadCompletes]' passed (3.136 seconds).
+Test Case '-[R2CoreTests.TransferEngineTests testEnqueueUploadCompletes]' started.
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/TransferEngineTests.swift:46: error: -[R2CoreTests.TransferEngineTests testEnqueueUploadCompletes] : failed - condition not met within 30.0s
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/TransferEngineTests.swift:47: error: -[R2CoreTests.TransferEngineTests testEnqueueUploadCompletes] : failed: caught error: "unknown("timeout")"
+Test Case '-[R2CoreTests.TransferEngineTests testEnqueueUploadCompletes]' failed (30.069 seconds).
+Test Case '-[R2CoreTests.TransferEngineTests testRestoreAfterLaunchPausesInterruptedJobs]' started.
+Test Case '-[R2CoreTests.TransferEngineTests testRestoreAfterLaunchPausesInterruptedJobs]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.TransferEngineTests testRestoreIgnoresCompletedJobs]' started.
+Test Case '-[R2CoreTests.TransferEngineTests testRestoreIgnoresCompletedJobs]' passed (0.001 seconds).
+Test Suite 'TransferEngineTests' failed at 2026-12-05 06:27:24.404.
+	 Executed 7 tests, with 4 failures (2 unexpected) in 63.235 (63.236) seconds
+Test Suite 'UploadServiceTests' started at 2026-12-05 06:27:24.404.
+Test Case '-[R2CoreTests.UploadServiceTests testEmptyFileIsRejected]' started.
+Test Case '-[R2CoreTests.UploadServiceTests testEmptyFileIsRejected]' passed (0.002 seconds).
+Test Case '-[R2CoreTests.UploadServiceTests testMissingLocalFileFailsFast]' started.
+Test Case '-[R2CoreTests.UploadServiceTests testMissingLocalFileFailsFast]' passed (0.001 seconds).
+Test Case '-[R2CoreTests.UploadServiceTests testMultipartUploadReassemblesContentInOrder]' started.
+/Users/runner/work/R2Client/R2Client/R2Core/Sources/R2Core/Services/UploadService.swift:353: error: -[R2CoreTests.UploadServiceTests testMultipartUploadReassemblesContentInOrder] : failed: caught error: "http(status: 400, code: Optional("InvalidPartOrder"), message: "<Error><Code>InvalidPartOrder</Code></Error>")"
+Test Case '-[R2CoreTests.UploadServiceTests testMultipartUploadReassemblesContentInOrder]' failed (7.338 seconds).
+Test Case '-[R2CoreTests.UploadServiceTests testProgressCapturedPerPart]' started.
+/Users/runner/work/R2Client/R2Client/R2Core/Sources/R2Core/Services/UploadService.swift:353: error: -[R2CoreTests.UploadServiceTests testProgressCapturedPerPart] : failed: caught error: "http(status: 400, code: Optional("InvalidPartOrder"), message: "<Error><Code>InvalidPartOrder</Code></Error>")"
+Test Case '-[R2CoreTests.UploadServiceTests testProgressCapturedPerPart]' failed (6.413 seconds).
+Test Case '-[R2CoreTests.UploadServiceTests testResumeSkipsAlreadyUploadedParts]' started.
+/Users/runner/work/R2Client/R2Client/R2Core/Tests/R2CoreTests/UploadServiceTests.swift:157: error: -[R2CoreTests.UploadServiceTests testResumeSkipsAlreadyUploadedParts] : XCTAssertEqual failed: ("[]") is not equal to ("[1]") - part 1 should be persisted
+/Users/runner/work/R2Client/R2Client/R2Core/Sources/R2Core/Services/UploadService.swift:353: error: -[R2CoreTests.UploadServiceTests testResumeSkipsAlreadyUploadedParts] : failed: caught error: "http(status: 400, code: Optional("InvalidPartOrder"), message: "<Error><Code>InvalidPartOrder</Code></Error>")"
+Test Case '-[R2CoreTests.UploadServiceTests testResumeSkipsAlreadyUploadedParts]' failed (17.470 seconds).
+Test Case '-[R2CoreTests.UploadServiceTests testSmallFileUsesSinglePut]' started.
+Test Case '-[R2CoreTests.UploadServiceTests testSmallFileUsesSinglePut]' passed (0.520 seconds).
+Test Case '-[R2CoreTests.UploadServiceTests testTransientFailureIsRetried]' started.
+/Users/runner/work/R2Client/R2Client/R2Core/Sources/R2Core/Services/UploadService.swift:353: error: -[R2CoreTests.UploadServiceTests testTransientFailureIsRetried] : failed: caught error: "http(status: 400, code: Optional("InvalidPartOrder"), message: "<Error><Code>InvalidPartOrder</Code></Error>")"
+Test Case '-[R2CoreTests.UploadServiceTests testTransientFailureIsRetried]' failed (6.425 seconds).
+Test Suite 'UploadServiceTests' failed at 2026-12-05 06:28:02.573.
+	 Executed 7 tests, with 5 failures (4 unexpected) in 38.169 (38.170) seconds
+Test Suite 'R2CorePackageTests.xctest' failed at 2026-12-05 06:28:02.573.
+	 Executed 75 tests, with 10 failures (7 unexpected) in 119.944 (119.947) seconds
+Test Suite 'All tests' failed at 2026-12-05 06:28:02.573.
+	 Executed 75 tests, with 10 failures (7 unexpected) in 119.944 (119.949) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.
